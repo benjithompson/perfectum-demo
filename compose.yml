@@ -1,0 +1,65 @@
+# One environment of the Perfectum demo: the Patient API behind its own gateway, with its own Postgres.
+# Owner: the Perfectum demo.
+#
+# Demo Control (bin/env.py of the demo-control repository) runs it from demo.json ("environment"):
+#   bin/env up --name perfectum          # perfectum-api behind the gateway
+#   bin/env up --perfectum-api virtual   # /perfectum/api goes to the virtual service perfectum-patient-api
+# ENV_NAME is the Compose project name, so several environments can run side by side.
+# Only the gateway publishes a host port (GATEWAY_PORT).
+name: ${ENV_NAME:-perfectum}
+
+services:
+  # The way in: /perfectum/api to perfectum-api, or to the virtual service (PERFECTUM_API_MODE=virtual).
+  gateway:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports: ["${GATEWAY_PORT:-18100}:8000"]
+    environment:
+      PERFECTUM_API_MODE: ${PERFECTUM_API_MODE:-services}
+      PERFECTUM_API_VIRTUAL_URL: ${PERFECTUM_API_VIRTUAL_URL:-}
+    volumes:
+      - ./gateway/entrypoint.sh:/gateway/entrypoint.sh:ro
+    entrypoint: ["/bin/sh", "/gateway/entrypoint.sh"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8000/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    depends_on:
+      perfectum-api: { condition: service_healthy }
+
+  # The Patient API (services/app/api.py). The Dockerfile has the health check.
+  perfectum-api:
+    image: perfectum-api:local
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+    restart: unless-stopped
+    init: true
+    environment:
+      PORT: "8080"
+      SERVICE: api
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DATABASE_URL: postgres://perfectum:perfectum@postgres:5432/perfectum
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  # The records of the Demo Patients. perfectum-api makes its tables and the seed data at start-up.
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: perfectum
+      POSTGRES_PASSWORD: perfectum
+      POSTGRES_DB: perfectum
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U perfectum -d perfectum"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+
+volumes:
+  pgdata:

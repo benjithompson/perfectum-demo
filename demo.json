@@ -4,17 +4,42 @@
   "name": "Perfectum",
   "short": "Perfectum",
   "tagline": "Perfectum MaiChart (web patient portal) and the Perfectum app (Android), on one Patient API",
+  "environment": {
+    "$comment": "One environment of Perfectum: compose.yml (the gateway, perfectum-api, Postgres). Demo Control (bin/env.py of demo-control) runs it. Paths are relative to this folder.",
+    "compose": [
+      "compose.yml"
+    ],
+    "stateDir": ".state",
+    "secretsFile": "secrets.properties",
+    "defaultName": "perfectum",
+    "defaultPort": 18100,
+    "secrets": [
+      {
+        "key": "JWT_SECRET",
+        "dev": "dev-only-change-me"
+      }
+    ],
+    "health": "/perfectum/api/v1/health",
+    "publicUrlServices": [],
+    "publicLinks": [
+      [
+        "Patient API",
+        "/perfectum/api/v1/health"
+      ]
+    ],
+    "summary": [
+      "  Patient API    {gw}/perfectum/api/v1  (patient api {seam:api})",
+      "  Health         {gw}/perfectum/api/v1/health",
+      "  Patients       tmorgan (Taylor Morgan) and 9 more / Demo2026!, code 123456"
+    ]
+  },
   "env": {
-    "flag": "--perfectum",
-    "stateKey": "PERFECTUM",
     "services": [
       "perfectum-api"
     ],
     "health": "/perfectum/api/v1/health",
     "apiBase": "/perfectum/api/v1",
-    "about": "The Patient API of the third demo. Turn it on so that a Demo App can use this environment as its local service. It runs on the shared platform of the environment: the gateway and Postgres.",
-    "onConfirm": "This builds one image and starts the Patient API in this environment. The gateway restarts for a few seconds. It takes one to two minutes.",
-    "offConfirm": "perfectum-api stops and the gateway drops the /perfectum/api route. The database stays in Postgres. A Demo App that uses this environment as its local service gets errors.",
+    "about": "The Patient API of Perfectum behind its own gateway, with its own Postgres. A Demo App can use an environment as its local service.",
     "seams": [
       {
         "key": "api",
@@ -41,9 +66,6 @@
         ]
       }
     ],
-    "compose": [
-      "../../platform/environments/compose.perfectum.yml"
-    ],
     "vars": [
       {
         "key": "PERFECTUM_API_VIRTUAL_URL",
@@ -53,10 +75,6 @@
         "secret": "PERFECTUM_API_VS_URL",
         "else": ""
       }
-    ],
-    "summary": [
-      "  Perfectum      {gw}/perfectum/api/v1  (patient api {seam:api})",
-      "    Patients     tmorgan (Taylor Morgan) and 9 more / Demo2026!, code 123456"
     ]
   },
   "virtualServices": [

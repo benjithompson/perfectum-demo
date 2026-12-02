@@ -1,4 +1,4 @@
-# Perfectum Patient API (perfectum-api). Owner: Perfectum demo. Build context: demos/perfectum.
+# Perfectum Patient API (perfectum-api). Owner: Perfectum demo. Build context: the repository root (compose.yml).
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
