@@ -4,10 +4,10 @@
 Owner: the Perfectum demo. Standard library only. Demo Control runs them through the "commands" of ../demo.json, and
 so does the CLI, the same way:
 
-    platform/bin/env run perfectum                       # list the commands
-    platform/bin/env run perfectum reset-patients --target env --patient all --name dev
-    platform/bin/env run perfectum web-source --source cloud --restart yes
-    platform/bin/env run perfectum mobile-build --source Cloud
+    bin/env run perfectum                       # list the commands
+    bin/env run perfectum reset-patients --target env --patient all --name dev
+    bin/env run perfectum web-source --source cloud --restart yes
+    bin/env run perfectum mobile-build --source Cloud
 
 The manifest gives each command its values in environment variables (the folders of the Demo Apps, the URL of the
 Patient API in an environment and of the cloud service). No value is printed: they can be private endpoints.
@@ -181,7 +181,7 @@ def cmd_upload(a) -> None:
         fail("Set PERFECTUM_PERFECTO_FOLDER in control.local.properties, or PERFECTO_REPO_FOLDER in perfecto.properties (PUBLIC:... or PRIVATE:...).")
     f = apk("release")
     if not f.is_file():
-        fail("No release APK. Build it for Perfecto first: platform/bin/env run perfectum mobile-build --source Cloud")
+        fail("No release APK. Build it for Perfecto first: bin/env run perfectum mobile-build --source Cloud")
     tenant = f"{ps['cloud']}-perfectomobile-com"
     req_part = json.dumps({"tenantId": tenant, "artifactLocator": f"{ps['folder']}/{PERFECTO_APK}", "artifactType": "ANDROID", "override": True})
     b = uuid.uuid4().hex

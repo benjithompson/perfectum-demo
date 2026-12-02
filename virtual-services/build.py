@@ -51,7 +51,7 @@ WORKSPACE = 2194183  # account "BlazeMeter SE Demo" (291446), workspace "Ben T"
 NAME = "perfectum-patient-api"
 SECRET = "PERFECTUM_API_VS_URL"
 PREFIX = "perfectum "
-VS_SETTINGS = {  # BlazeMeter cloud, US East, HTTPS endpoint, no match -> 404 (as the Arcwell virtual services)
+VS_SETTINGS = {  # BlazeMeter cloud, US East, HTTPS endpoint, no match -> 404
     "harborId": "5c544422c7dc9735767b23ce",
     "shipId": "5d3ccab3526ad28f53205574",
     "endpointPreference": "HTTPS",
@@ -81,7 +81,7 @@ ENTITIES = {
 }
 GLOBALS = ("seededOn", "labDateA", "labDateB")  # the seed date and the two lab result dates (seed.LAB_RESULTS)
 
-# The BlazeMeter SV client is in Demo Control (bin/bzm_sv.py). "platform/bin/env run" sets DEMO_CONTROL_DIR.
+# The BlazeMeter SV client is in Demo Control (bin/bzm_sv.py). "bin/env run" sets DEMO_CONTROL_DIR.
 DEMO_CONTROL = Path(os.environ.get("DEMO_CONTROL_DIR") or ROOT.parent / "demo-control")
 sys.path.insert(0, str(DEMO_CONTROL / "bin"))
 try:

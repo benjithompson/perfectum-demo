@@ -12,7 +12,7 @@ Design rules that keep the API servable by a stateful virtual service:
 - The service never computes names for a message body from reference data; the texts below use only the
   fields of the stored row or the request.
 
-Database: perfectum (Postgres, shared with the DriveLink platform). Without DATABASE_URL the records live in
+Database: perfectum (the Postgres of the environment, compose.yml). Without DATABASE_URL the records live in
 memory (local runs and tests).
 """
 

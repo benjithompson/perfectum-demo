@@ -1,6 +1,6 @@
 # Perfectum: the third demo
 
-Perfectum is a fictional patient portal. It has two Demo Apps: a web app and an Android app, each a separate project. Perforce shows Perfecto AI tests on them. This folder holds their shared backend: the **Perfectum Patient API**.
+Perfectum is a fictional patient portal. It has two Demo Apps: a web app and an Android app, each a separate project. Perforce shows Perfecto AI tests on them. This repository holds their common backend, the **Perfectum Patient API**, and the stack that runs it.
 
 Every Demo Patient, provider, date and value is fictional. No real brand name or mark is in the API.
 
@@ -12,32 +12,34 @@ Every Demo Patient, provider, date and value is fictional. No real brand name or
 | perfectum-api | The reference implementation. FastAPI, records in Postgres (database `perfectum`) | [services/app/api.py](services/app/api.py), seed in [services/app/seed.py](services/app/seed.py) |
 | perfectum-patient-api | The stateful BlazeMeter virtual service. Same contract, the same state per Demo Patient | [virtual-services/](virtual-services/) |
 | Conformance suite | 23 tests that run against either implementation | [virtual-services/conformance/](virtual-services/conformance/) |
-| Gateway route | `/perfectum/api` → perfectum-api, or → the virtual service (only when Perfectum is on) | [gateway.yml](gateway.yml) |
-| Compose overlay | 1 container and a one-shot database setup | [compose.perfectum.yml](../../platform/environments/compose.perfectum.yml) |
+| Gateway | nginx. `/perfectum/api` → perfectum-api, or → the virtual service (seam `--perfectum-api virtual`). It sends `X-Correlation-Id` upstream. | [gateway/entrypoint.sh](gateway/entrypoint.sh) |
+| Stack | One environment: the gateway, perfectum-api and Postgres (database `perfectum`). Only the gateway has a host port. | [compose.yml](compose.yml) |
 
-It runs inside a DriveLink environment and uses its gateway and Postgres. It adds no Kafka topic.
+The demo is self-contained: it needs no other demo. [Demo Control](https://github.com/benjithompson/demo-control) runs
+it from [demo.json](demo.json) (the manifest: the environment, the seam, the virtual service, the conformance suites,
+the reseed, the Demo Patients, and the commands of the Demo Apps in [tools/demo_apps.py](tools/demo_apps.py)) and
+[control/](control/) (the diagram, the page module, and a server plug-in that reads the state of the Demo Apps).
 
-Demo Control manages it from [demo.json](demo.json) (the manifest: on or off, the seam, the virtual service, the
-conformance suites, the reseed, the Demo Patients, and the commands of the Demo Apps in
-[tools/demo_apps.py](tools/demo_apps.py)) and [control/](control/) (the diagram, the page module, and a server plug-in
-that reads the state of the Demo Apps).
-
-Each thing that Demo Control does is also a CLI command, run the same way: `platform/bin/env run perfectum` lists
-them (`reset-patients`, `web-start`, `web-source`, `web-login-design`, `mobile-build`, `mobile-upload`, the conformance suites, `reseed`), and `platform/bin/env vs start|stop patient-api` starts or stops the cloud service.
+Each thing that Demo Control does is also a CLI command, run the same way: `bin/env run perfectum` lists them
+(`reset-patients`, `web-start`, `web-source`, `web-login-design`, `mobile-build`, `mobile-upload`, the conformance
+suites, `reseed`), and `bin/env vs start|stop patient-api` starts or stops the cloud service. `bin/env` calls the
+engine of Demo Control: clone [demo-control](https://github.com/benjithompson/demo-control) next to this repository,
+or set `DEMO_CONTROL_DIR`.
 
 ## Run it
 
 ```sh
-platform/bin/env up --name dev --perfectum on                          # perfectum-api behind the gateway
-platform/bin/env up --name dev --perfectum on --perfectum-api virtual  # /perfectum/api goes to the virtual service
-platform/bin/env up --name dev --perfectum off                         # removes the container; the database stays
+bin/env up --name perfectum                          # a new environment: perfectum-api behind the gateway, port 18100
+bin/env up --name perfectum --perfectum-api virtual  # /perfectum/api goes to the virtual service
+bin/env down --name perfectum                        # stops it; the database stays (--volumes deletes it)
 ```
 
-The API is at `http://localhost:<gateway port>/perfectum/api/v1`. The Android emulator reaches it at `http://10.0.2.2:<gateway port>/perfectum/api/v1`. Perfecto devices use the virtual service URL (`PERFECTUM_API_VS_URL` in `secrets.properties`) or a public gateway URL (`platform/bin/env expose`).
+The first `up` of a name picks the default port 18100, or the next free port. The API is at
+`http://localhost:<gateway port>/perfectum/api/v1`. The Android emulator reaches it at `http://10.0.2.2:<gateway port>/perfectum/api/v1`. Perfecto devices use the virtual service URL (`PERFECTUM_API_VS_URL` in `secrets.properties` of this repository, gitignored) or a public gateway URL (`bin/env expose`).
 
 ## Run the tests in GitHub Actions
 
-The workflow **Perfectum tests** ([perfectum-tests.yml](../../.github/workflows/perfectum-tests.yml)) runs the Autonomous Testing suite **Perfectum MaiChart – Core Flows v2** (792, application 468) in Chrome. Start it from **Actions → Perfectum tests → Run workflow**. The jobs run in this order; when one fails, the jobs after it do not start.
+The workflow **Perfectum tests** ([perfectum-tests.yml](https://github.com/benjithompson/demo-control/blob/main/.github/workflows/perfectum-tests.yml) in Demo Control) runs the Autonomous Testing suite **Perfectum MaiChart – Core Flows v2** (792, application 468) in Chrome. Start it from **Actions → Perfectum tests → Run workflow**. The jobs run in this order; when one fails, the jobs after it do not start.
 
 | Job | What it does |
 | --- | --- |
@@ -46,9 +48,11 @@ The workflow **Perfectum tests** ([perfectum-tests.yml](../../.github/workflows/
 | Reset Demo Patients | All 10 Demo Patients go back to the seed data in the virtual service. The scenarios do not reset, and two of them change the data of a patient. |
 | Perfecto AI tests | Checks that the Web Demo App answers at `PERFECTUM_WEB_URL`, then runs the suite and waits for its test runs. |
 
-Each job that calls the virtual service checks it again first ([ci/vs_ready.py](ci/vs_ready.py)). The endpoint of the virtual service is masked in the log.
+Each job that calls the virtual service checks it again first (`ci/vs_ready.py` in Demo Control). The endpoint of the virtual service is masked in the log. The workflow checks out this repository for the conformance suite and the reset.
 
 Before a run, on the Mac (Demo Control → Perfectum → Apps): start the Web Demo App with the data source **Cloud service**, and open its tunnel. Step 1 of each scenario opens the tunnel address, and the repository variable `PERFECTUM_WEB_URL` holds the same address. A new tunnel gets a new address: update step 1 of the scenarios and the variable.
+
+The settings are in the demo-control repository on GitHub:
 
 | Setting | Kind | Value |
 | --- | --- | --- |
@@ -97,6 +101,7 @@ Measured on 2026-11-30:
 | --- | --- |
 | perfectum-api, in memory | 23 passed |
 | perfectum-api through the gateway of environment `drivelink` (Postgres) | 23 passed |
+| perfectum-api through its own gateway (nginx) and Postgres, environment `perfectum` (2026-12-02) | 23 passed. The gateway seam set to virtual: health 200 through the virtual service. |
 | Virtual service perfectum-patient-api (BlazeMeter cloud) | 23 passed, about 11 s |
 | Android Demo App, "Cloud service" source, emulator | All 31 steps of `scripts/screens.sh` passed. Refill, book, cancel and Demo Reset for `cnguyen` changed only record p03. With no network, the app showed the service banner and stayed on the screen. |
 
@@ -111,5 +116,5 @@ To run the suite against the virtual service, set `PERFECTUM_API_URL` to the val
 
 The Web Demo App has two login designs, A and B, for an A/B test demo: the same labels with different markup, so
 the same Perfecto AI scenarios pass on both, where a locator-based test of design A fails on design B. **Login design
-A / B** in Demo Control (or `platform/bin/env run perfectum web-login-design --design a|b`) selects one and restarts
+A / B** in Demo Control (or `bin/env run perfectum web-login-design --design a|b`) selects one and restarts
 the server without a build; the tunnel and its address stay.

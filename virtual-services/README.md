@@ -36,7 +36,7 @@ the repository has the endpoint or the key.
 
 ## Commands
 
-The key file is `api-key.json` in the repository root, or the path in `BLAZEMETER_API_KEY`. The script never prints
+The key file is `api-key.json` in `SECRETS_DIR` (Demo Control sets it; default: the repository root), or the path in `BLAZEMETER_API_KEY`. The script never prints
 the key or the endpoint.
 
 ```sh

@@ -1,7 +1,6 @@
-"""Shared code of the Perfectum services: settings, JSON logs, correlation id, problems, Postgres, HTTP, JWT, Kafka.
+"""Common code of perfectum-api: settings, JSON logs, correlation id, problems, Postgres, HTTP, JWT.
 
-Copied from demos/arcwell (same logging, problems and correlation id). perfectum-api uses this module
-so that each one logs, fails and propagates the correlation id in the same way.
+Every route logs, fails and propagates the correlation id in the same way.
 """
 
 from __future__ import annotations

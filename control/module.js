@@ -1,7 +1,8 @@
 /* Perfectum in Demo Control: the live diagram, the Show texts and the Demo Apps panel of the Perfectum demo.
    Owner: the Perfectum demo. Demo Control loads this file from ../demo.json (control.scripts). The generic panels
-   (on or off, the seam, the virtual service, the tests, the reseed) come from the manifest through window.DemoKit.
-   The Patient API runs in a DriveLink environment; the two Demo Apps run on this Mac (their folders come from
+   (the stack, the seam, the virtual service, the tests, the reseed) come from the manifest through window.DemoKit.
+   The Patient API runs in a Perfectum environment (compose.yml: its gateway, perfectum-api, Postgres); the two Demo
+   Apps run on this Mac (their folders come from
    control.local.properties); the cloud service is the BlazeMeter virtual service perfectum-patient-api.
    window.DEMO_PLUGINS.perfectum(ctx) -> { paint, SHOWS, SHOW, ANIM, INFO, ticker, status, hint, virtualInUse,
                                           buildAdmin, updateAdmin, buildEnvPanel, updateEnvPanel } */
@@ -18,7 +19,7 @@
     const PC = () => ctx.manifest.plugin || {};                     // its catalog
     const SRC = { ...PC().sources, other: "Another URL" }, PHONE = PC().phoneSources || {};
     const PATIENTS = ctx.manifest.accounts?.rows || [];             // [label, user]
-    /** The Perfectum state of an environment: on, health and the seams (the server fills in their defaults). */
+    /** The Perfectum state of an environment: on (an environment of Perfectum is selected), health and the seams. */
     const pfOf = (e) => { const d = kit.st(e); return { ...d, ...d.seams }; };
     const VSK = "patient-api";
 
@@ -61,7 +62,7 @@
       map.setNode("o-cvs", ctx.vsState(VSK), cvsLive);
       map.setNode("sv", ctx.vs(VSK) === "RUNNING" ? "sv" : "idle", `perfectum-patient-api · ${ctx.vs(VSK).toLowerCase()}`, { virtual: ctx.vs(VSK) === "RUNNING" });
       // the environment
-      map.setNode("gw", g, e ? `localhost:${e.port} · ${word[g]} · shared with DriveLink` : "No environment",
+      map.setNode("gw", g, e ? `localhost:${e.port} · ${word[g]}` : "No environment",
         { lines: [`/perfectum/api → ${virt ? "virtual service" : "perfectum-api"}`] });
       map.setNode("o-gw", g, e ? `localhost:${e.port} · ${word[g]}` : "no environment");
       map.setNode("pvs", virt ? ctx.vsState(VSK) : "idle", virt ? `${ctx.vs(VSK)} · /perfectum/api goes here` : "not in use", { virtual: virt });
@@ -70,11 +71,11 @@
       map.collapse(!virt);
       map.E["gw-pvs"].g.classList.toggle("virtual", virt);
       const a = ctx.cs(e, "perfectum-api");
-      if (!on) map.setNode("api", "off", "Perfectum is not on in this environment", { gone: true });
+      if (!on) map.setNode("api", "off", "No Perfectum environment", { gone: true });
       else map.setNode("api", a, virt ? `${word[a]} · not in use: the gateway sends /perfectum/api to the virtual service` : `${word[a]} · API ${pf.health === 200 ? "healthy" : "not answering"}`);
       map.setUse("api", !virt, "The gateway sends /perfectum/api to the virtual service perfectum-patient-api.");
       map.setUse("gw-api", on && !virt, "The gateway sends /perfectum/api to the virtual service perfectum-patient-api.");
-      map.setNode("o-svc", !on ? "off" : a, on ? (virt ? "the virtual service answers" : word[a]) : "not on");
+      map.setNode("o-svc", !on ? "off" : a, on ? (virt ? "the virtual service answers" : word[a]) : "no environment");
       const pg = ctx.cs(e, "postgres");
       map.setNode("store", pg, on ? `Database perfectum · ${word[pg]}` : word[pg]);
       map.setNode("o-data", pg, word[pg]);
@@ -129,32 +130,32 @@
       perfecto: "Perfecto · outside the Demo Apps. Plain-language AI scenarios run the Web Demo App in a real browser, through its tunnel.",
       cvs: "Cloud service · the stateful BlazeMeter virtual service perfectum-patient-api. Same contract as perfectum-api. Each Demo Patient keeps its own state between runs. Reset them from the admin console: Reset Demo Patients (about 1 s each), or Reseed (the seed of today, 30 to 45 s).",
       pvs: "perfectum-patient-api on the API seam · the gateway sends /perfectum/api to the same virtual service when the Patient API is set to Virtual.",
-      gw: "API gateway (Kong) · the same gateway as DriveLink, with the /perfectum/api route.",
+      gw: "API gateway (nginx) · the way into the environment. /perfectum/api goes to perfectum-api, or to the virtual service.",
       api: "perfectum-api · the reference Patient API. FastAPI, 9 paths, the 10 Demo Patients in Postgres.",
-      store: "Postgres · the database of DriveLink, with the database perfectum.",
+      store: "Postgres · the database perfectum of this environment.",
       "l-web": "Web Demo App · Next.js on this Mac.", "l-and": "Android Demo App · emulator or Perfecto device.",
-      "o-gw": "API gateway · shared with DriveLink. /perfectum/api for the Patient API.",
-      "o-svc": "perfectum-api · one service.", "o-data": "Postgres · shared with DriveLink.",
+      "o-gw": "API gateway · /perfectum/api for the Patient API.",
+      "o-svc": "perfectum-api · one service.", "o-data": "Postgres · the records of the Demo Patients.",
       "o-cvs": "Cloud service · the stateful virtual service perfectum-patient-api.",
       bzm: "BlazeMeter performance · not in this demo yet.", td: "BlazeMeter Test Data · not in this demo yet. The 10 Demo Patients are fixed seed data.",
       dx: "Perforce Delphix · not in this demo.",
       "s-perf": "Perfecto · AI scenarios of the Demo Apps.", "s-cli": "Demo Apps · the Web Demo App and the Android Demo App.",
-      "s-cloud": "Cloud service · the virtual service perfectum-patient-api.", "s-gw": "API gateway · shared with DriveLink.",
-      "s-asv": "Virtual service on the API seam · perfectum-patient-api.", "s-svc": "The Patient API · perfectum-api.", "s-db": "Postgres · shared with DriveLink.",
+      "s-cloud": "Cloud service · the virtual service perfectum-patient-api.", "s-gw": "API gateway · the way into the environment.",
+      "s-asv": "Virtual service on the API seam · perfectum-patient-api.", "s-svc": "The Patient API · perfectum-api.", "s-db": "Postgres · the records of the Demo Patients.",
     };
     for (const [k, s] of Object.entries(SHOWS)) INFO[k] = s.text;
 
     function ticker() {
       const e = ctx.env(), { w, m } = paths();
-      const env = !e ? "No environment" : pfOf(e).on ? `Patient API ${pfOf(e).api === "virtual" ? "virtual" : "real"} in ${e.name}` : `Perfectum off in ${e.name}`;
+      const env = !e ? "No environment" : pfOf(e).on ? `Patient API ${pfOf(e).api === "virtual" ? "virtual" : "real"} in ${e.name}` : `Perfectum environment ${e.name}`;
       const web = w.configured ? `Web Demo App ${w.server ? "running" : "stopped"} (${SRC[w.source] || "?"})` : "Web Demo App folder not set";
       const and = m.configured ? `Android Demo App: new install uses ${PHONE[m.source] || "?"}` : "Android Demo App folder not set";
       return `${env} · ${web} · ${and} · cloud service ${ctx.vs(VSK).toLowerCase()}. Select a part to learn what it is.`;
     }
     /* ---------- admin: the generic panels come from the manifest (DemoKit); this module adds the Demo Apps ---------- */
     const status = kit.status, virtualInUse = kit.virtualInUse;
-    const hint = () => { const e = ctx.env(); return !e ? "" : pfOf(e).on ? `The Patient API runs inside ${e.name}. The Demo Apps run on this Mac.` : `Perfectum is off in ${e.name}. The Demo Apps can still use the cloud service.`; };
-    /** Run a command of the manifest: the same as "platform/bin/env run perfectum <key> --<param> <value>". */
+    const hint = () => { const e = ctx.env(); return !e ? "The Demo Apps can use the cloud service without an environment." : `The Patient API runs in ${e.name}. The Demo Apps run on this Mac.`; };
+    /** Run a command of the manifest: the same as "bin/env run perfectum <key> --<param> <value>". */
     const run = (key, params = {}, opts = {}) => act("demo.run", { demo: ctx.manifest.id, key, env: ctx.envName(), params }, opts);
     const busyOf = (type) => ctx.runningJob((j) => j.kind?.demo === ctx.manifest.id && j.kind?.type === type);
 
@@ -257,7 +258,7 @@
         const k = b.dataset.src;
         b.setAttribute("aria-pressed", String(k === w.source && (k !== "local" || w.env === n)));
         b.disabled = !w.configured || !!wb || (k === "local" && !(on && up)) || (k === "cloud" && !P().cloud);
-        b.title = k === "local" ? (on && up ? `The Patient API in ${n}` : `Perfectum is not running in ${n}`) : k === "cloud" ? "The virtual service perfectum-patient-api" : "Data in the browser, no API";
+        b.title = k === "local" ? (on && up ? `The Patient API in ${n}` : `Perfectum is not running in ${n || "an environment"}`) : k === "cloud" ? "The virtual service perfectum-patient-api" : "Data in the browser, no API";
       });
       $$("#pf-web-design [data-design]").forEach((b) => {
         b.setAttribute("aria-pressed", String(b.dataset.design === (w.loginDesign || "a")));

@@ -1,16 +1,16 @@
 /* Perfectum: the diagram of the third demo, drawn with the builders of map.js.
    Architecture view: the two Demo Apps on the left (Perfecto tests them from outside), the cloud service below them
    (the BlazeMeter virtual service perfectum-patient-api, which a Demo App can call directly), and the Patient API in
-   a DriveLink environment in the middle: the shared gateway, the API seam, perfectum-api and the shared Postgres.
+   a Perfectum environment in the middle: its gateway, the API seam, perfectum-api and its Postgres.
    Layers view: one lane for each owner, with one Perforce product card in line with its lane. Products that this
    demo does not use yet are drawn as planned. */
 (function () {
   "use strict";
   const LANES = {
     front: { y: 16, h: 92, title: "DEMO APPS", sub: "Web and Android" },
-    entry: { y: 116, h: 76, title: "THE WAY IN", sub: "Shared with DriveLink" },
+    entry: { y: 116, h: 76, title: "THE WAY IN", sub: "The gateway" },
     svc: { y: 200, h: 108, title: "SERVICES", sub: "The Patient API" },
-    data: { y: 316, h: 68, title: "DATA", sub: "Shared with DriveLink" },
+    data: { y: 316, h: 68, title: "DATA", sub: "Postgres" },
     deps: { y: 392, h: 112, title: "CLOUD SERVICE", sub: "For devices off this Mac" },
   };
   const running = (ms) => ms.filter((m) => m.st === "ok" || m.st === "sv").length;
@@ -41,8 +41,8 @@
     node("cvs", "a", "chip", 24, 284, 164, 44, { tag: "BLAZEMETER SV · CLOUD SERVICE", title: "perfectum-patient-api", cls: "vsn" });
     edge("cli-cvs", "a", "clients", "cvs", "M106,200 V282", "vs");
 
-    group("platform", "a", 210, 44, 694, 400, "DRIVELINK ENVIRONMENT", { cls: "g-platform" });
-    node("gw", "a", "card", 226, 72, 150, 240, { tag: "API PLATFORM TEAM", title: "API gateway", sub: "Shared with DriveLink", cls: "gw",
+    group("platform", "a", 210, 44, 694, 400, "PERFECTUM ENVIRONMENT", { cls: "g-platform" });
+    node("gw", "a", "card", 226, 72, 150, 240, { tag: "NGINX", title: "API gateway", sub: "The way in", cls: "gw",
       lines: ["/perfectum/api → API"], linesAt: 108 });
     group("seam-api", "a", 388, 72, 164, 240, "API SEAM", { cls: "g-sv g-seam", tab: "BLAZEMETER SV", tab_cls: "sv" });
     node("pvs", "a", "chip", 396, 124, 148, 32, { tag: "BLAZEMETER SV · /perfectum/api", title: "perfectum-patient-api", cls: "vsn seamvs", compact: true });
@@ -58,7 +58,7 @@
 
     /* ============ architecture view, high level ============ */
     const C = (tone, more = "") => `sum-only tone ${tone} ${more}`.trim();
-    group("s-plat", "a", 210, 112, 694, 310, "DRIVELINK ENVIRONMENT", { cls: "sum-only g-plat-sum" });
+    group("s-plat", "a", 210, 112, 694, 310, "PERFECTUM ENVIRONMENT", { cls: "sum-only g-plat-sum" });
     node("s-perf", "a", "card", -152, 150, 136, 42, { tag: "PERFECTO", title: "AI tests", cls: C("tone-perf"), center: true });
     node("s-cli", "a", "card", 28, 150, 156, 42, { title: "Demo Apps", cls: C("tone-cli"), center: true });
     edge("s-perf-cli", "a", "s-perf", "s-cli", "M-16,171 H26", "sum-only tool perf");
@@ -79,9 +79,9 @@
     for (const [k, l] of Object.entries(LANES)) lane(k, l);
     node("l-web", "l", "card", 212, 32, 260, 60, { tag: "PERFECTUM MAICHART · WEB", title: "Web Demo App", sub: "Patients in any browser" });
     node("l-and", "l", "card", 484, 32, 260, 60, { tag: "PERFECTUM APP · ANDROID", title: "Android Demo App", sub: "Patients on their phones" });
-    node("o-gw", "l", "card", 212, 130, 532, 48, { tag: "SHARED WITH DRIVELINK", title: "API gateway", cls: "gw", liveRight: true });
+    node("o-gw", "l", "card", 212, 130, 532, 48, { tag: "THE WAY IN", title: "API gateway", cls: "gw", liveRight: true });
     node("o-svc", "l", "card", 212, 214, 532, 80, { tag: "1 SERVICE", title: "perfectum-api", cls: "svc", liveRight: true });
-    node("o-data", "l", "card", 212, 330, 256, 40, { title: "Postgres (shared)", cls: "plat", oneLine: true });
+    node("o-data", "l", "card", 212, 330, 256, 40, { title: "Postgres", cls: "plat", oneLine: true });
     node("o-cvs", "l", "card", 212, 406, 532, 84, { tag: "BLAZEMETER SV", title: "perfectum-patient-api", sub: "Stateful: each Demo Patient keeps its own records", cls: "up", big: true });
     node("perf", "l", "prod", 790, 16, 214, 92, { tag: "PERFECTO", title: "Two apps, many devices", sub: "→ AI tests, real devices", cls: "prod perf" });
     node("bzm", "l", "prod", 790, 116, 214, 76, { tag: "BLAZEMETER PERFORMANCE", title: "Morning sign-in peak", sub: "→ Not in this demo yet", cls: "prod bzm planned" });

@@ -1,8 +1,8 @@
 """Perfectum in Demo Control: the server plug-in of the Perfectum demo.
 
-Owner: the Perfectum demo. ../demo.json describes everything that Demo Control runs: on or off in an environment, the
-seam of the Patient API, the virtual service, the tests, the resets and the commands of the Demo Apps
-(../tools/demo_apps.py). Each one is also a CLI command: platform/bin/env run perfectum <command>. This plug-in only
+Owner: the Perfectum demo. ../demo.json describes everything that Demo Control runs: its environments, the seam of
+the Patient API, the virtual service, the tests, the resets and the commands of the Demo Apps (../tools/demo_apps.py).
+Each one is also a CLI command: bin/env run perfectum <command>. This plug-in only
 reads the state of the two Demo Apps on this Mac for the page. The Demo Apps are separate projects. Their folders come from
 control.local.properties of demo-control (gitignored), never from a tracked file:
 
