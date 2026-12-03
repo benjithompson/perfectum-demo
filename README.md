@@ -100,7 +100,7 @@ Measured on 2026-11-30:
 | Implementation | Result |
 | --- | --- |
 | perfectum-api, in memory | 23 passed |
-| perfectum-api through the gateway of environment `drivelink` (Postgres) | 23 passed |
+| perfectum-api through the gateway of a shared environment of that time (Postgres) | 23 passed |
 | perfectum-api through its own gateway (nginx) and Postgres, environment `perfectum` (2026-12-02) | 23 passed. The gateway seam set to virtual: health 200 through the virtual service. |
 | Virtual service perfectum-patient-api (BlazeMeter cloud) | 23 passed, about 11 s |
 | Android Demo App, "Cloud service" source, emulator | All 31 steps of `scripts/screens.sh` passed. Refill, book, cancel and Demo Reset for `cnguyen` changed only record p03. With no network, the app showed the service banner and stayed on the screen. |
